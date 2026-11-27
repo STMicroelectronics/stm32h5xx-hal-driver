@@ -3037,21 +3037,6 @@ void HAL_SPI_IRQHandler(SPI_HandleTypeDef *hspi)
   __IO uint16_t *prxdr_16bits = (__IO uint16_t *)(&(hspi->Instance->RXDR));
 #endif /* __GNUC__ */
 
-  /* SPI in SUSPEND mode  ----------------------------------------------------*/
-  if (HAL_IS_BIT_SET(itflag, SPI_FLAG_SUSP) && HAL_IS_BIT_SET(itsource, SPI_FLAG_EOT))
-  {
-    /* Clear the Suspend flag */
-    __HAL_SPI_CLEAR_SUSPFLAG(hspi);
-
-    /* Suspend on going, Call the Suspend callback */
-#if (USE_HAL_SPI_REGISTER_CALLBACKS == 1UL)
-    hspi->SuspendCallback(hspi);
-#else
-    HAL_SPI_SuspendCallback(hspi);
-#endif /* USE_HAL_SPI_REGISTER_CALLBACKS */
-    return;
-  }
-
   /* SPI in mode Transmitter and Receiver ------------------------------------*/
   if (HAL_IS_BIT_CLR(trigger, SPI_FLAG_OVR) && HAL_IS_BIT_CLR(trigger, SPI_FLAG_UDR) && \
       HAL_IS_BIT_SET(trigger, SPI_FLAG_DXP))
@@ -3075,6 +3060,21 @@ void HAL_SPI_IRQHandler(SPI_HandleTypeDef *hspi)
   {
     hspi->TxISR(hspi);
     handled = 1UL;
+  }
+
+  /* SPI in SUSPEND mode  ----------------------------------------------------*/
+  if (HAL_IS_BIT_SET(itflag, SPI_FLAG_SUSP) && HAL_IS_BIT_SET(itsource, SPI_FLAG_EOT))
+  {
+    /* Clear the Suspend flag */
+    __HAL_SPI_CLEAR_SUSPFLAG(hspi);
+
+    /* Suspend on going, Call the Suspend callback */
+#if (USE_HAL_SPI_REGISTER_CALLBACKS == 1UL)
+    hspi->SuspendCallback(hspi);
+#else
+    HAL_SPI_SuspendCallback(hspi);
+#endif /* USE_HAL_SPI_REGISTER_CALLBACKS */
+    return;
   }
 
   if (handled != 0UL)
