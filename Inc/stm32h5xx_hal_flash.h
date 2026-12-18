@@ -834,11 +834,11 @@ extern FLASH_ProcessTypeDef pFlash;
 
 #define FLASH_NON_SECURE_MASK           0x80000000U
 
-#if !defined(STM32H5F5xx)
+#if !defined(STM32H5F5xx) && !defined(STM32H5F4xx) && !defined(STM32H5E4xx) && !defined(STM32H5E5xx)
 #define FLASH_EDATA_SECTOR_NB           8U       /*!< Maximum number of FLASH high-cycle data sectors */
 #else
 #define FLASH_EDATA_SECTOR_NB           16U      /*!< Maximum number of FLASH high-cycle data sectors */
-#endif /* STM32H5F5xx */
+#endif /* STM32H5F5xx || STM32H5F4xx || STM32H5E4xx || STM32H5E5xx */
 /**
   * @}
   */

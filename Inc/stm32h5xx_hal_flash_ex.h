@@ -987,7 +987,7 @@ __weak void       HAL_FLASHEx_EccCorrectionCallback(void);
   */
 #define FLASH_TYPEPROGRAM_OB (0x00008000U | FLASH_NON_SECURE_MASK) /*!< Program Option Bytes operation type */
 #define FLASH_ADDRESS_OFFSET_OTP       (0x00000600U)               /*!< Flash address offset of OTP area */
-#if defined(STM32H5F5xx)
+#if defined(STM32H5F5xx) || defined(STM32H5F4xx) || defined(STM32H5E4xx) || defined(STM32H5E5xx)
 #define FLASH_ADDRESS_OFFSET_EDATA     (0x0001E000U)               /*!< Flash address offset of EDATA area */
 #elif defined(STM32H533xx) || defined(STM32H523xx)
 #define FLASH_ADDRESS_OFFSET_EDATA     (0x00003000U)               /*!< Flash address offset of EDATA area */
@@ -996,11 +996,11 @@ __weak void       HAL_FLASHEx_EccCorrectionCallback(void);
 #else
 #define FLASH_ADDRESS_OFFSET_EDATA     (0x0000F000U)               /*!< Flash address offset of EDATA area */
 #endif /* STM32H533xx || STM32H523xx */
-#if defined(STM32H5F5xx)
+#if defined(STM32H5F5xx) || defined(STM32H5F4xx) || defined(STM32H5E4xx) || defined(STM32H5E5xx)
 #define FLASH_EDATA_BANK_SIZE          (0x00018000U)               /*!< FLASH EDATA Bank Size */
 #else
 #define FLASH_EDATA_BANK_SIZE          (0x0000C000U)               /*!< FLASH EDATA Bank Size */
-#endif /* STM32H5F5xx */
+#endif /* STM32H5F5xx || STM32H5F4xx || STM32H5E4xx || STM32H5E5xx */
 /**
   * @}
   */
