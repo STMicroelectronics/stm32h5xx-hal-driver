@@ -3833,6 +3833,7 @@ static inline void HCD_HC_IN_ISO(HCD_HandleTypeDef *hhcd, uint8_t ch_num,
 static void HCD_HC_IN_IRQHandler(HCD_HandleTypeDef *hhcd, uint8_t chnum)
 {
   uint16_t received_bytes;
+  uint8_t skip_urb_notify = 0U;
   uint8_t phy_chnum = chnum;
   uint8_t ch_num = HAL_HCD_GetLogical_Channel(hhcd, phy_chnum, 1U);
 
@@ -3899,7 +3900,17 @@ static void HCD_HC_IN_IRQHandler(HCD_HandleTypeDef *hhcd, uint8_t chnum)
       else if (((ch_reg & USB_CH_RX_STRX) == USB_CH_RX_NAK)
                && (hhcd->hc[ch_num & 0xFU].urb_state != URB_DONE))
       {
-        hhcd->hc[ch_num & 0xFU].urb_state = URB_NOTREADY;
+        if ((hhcd->hc[ch_num & 0xFU].ep_type == EP_TYPE_CTRL) ||
+            (hhcd->hc[ch_num & 0xFU].ep_type == EP_TYPE_BULK))
+        {
+          /* Keep the URB pending while the USB Core retries these IN NAKs. */
+          skip_urb_notify = 1U;
+        }
+        else
+        {
+          hhcd->hc[ch_num & 0xFU].urb_state = URB_NOTREADY;
+        }
+
         hhcd->hc[ch_num & 0xFU].ErrCnt = 0U;
         hhcd->hc[ch_num & 0xFU].state = HC_NAK;
 
@@ -3934,11 +3945,14 @@ static void HCD_HC_IN_IRQHandler(HCD_HandleTypeDef *hhcd, uint8_t chnum)
         /* not defined state: STRX=11 in single buffer no iso is not defined */
       }
 
+      if (skip_urb_notify == 0U)
+      {
 #if (USE_HAL_HCD_REGISTER_CALLBACKS == 1U)
-      hhcd->HC_NotifyURBChangeCallback(hhcd, ch_num, hhcd->hc[ch_num & 0xFU].urb_state);
+        hhcd->HC_NotifyURBChangeCallback(hhcd, ch_num, hhcd->hc[ch_num & 0xFU].urb_state);
 #else
-      HAL_HCD_HC_NotifyURBChange_Callback(hhcd, ch_num, hhcd->hc[ch_num & 0xFU].urb_state);
+        HAL_HCD_HC_NotifyURBChange_Callback(hhcd, ch_num, hhcd->hc[ch_num & 0xFU].urb_state);
 #endif /* USE_HAL_HCD_REGISTER_CALLBACKS */
+      }
 
       /*Clear VTRX */
       HCD_CLEAR_RX_CH_CTR(hhcd->Instance, phy_chnum);
@@ -3984,6 +3998,7 @@ static void HCD_HC_OUT_IRQHandler(HCD_HandleTypeDef *hhcd, uint8_t chnum)
 {
   __IO uint32_t WregCh;
   uint16_t data_xfr;
+  uint8_t skip_urb_notify = 0U;
   uint8_t phy_chnum = chnum;
 
   /* Get Virtual Channel number */
@@ -4084,9 +4099,19 @@ static void HCD_HC_OUT_IRQHandler(HCD_HandleTypeDef *hhcd, uint8_t chnum)
       else if (((ch_reg & USB_CHEP_NAK) == USB_CHEP_NAK) ||
                ((ch_reg & USB_CH_TX_STTX) == USB_CH_TX_NAK))
       {
+        if ((hhcd->hc[ch_num & 0xFU].ep_type == EP_TYPE_CTRL) ||
+            (hhcd->hc[ch_num & 0xFU].ep_type == EP_TYPE_BULK))
+        {
+          /* Keep the URB pending while USB Core retries these OUT NAKs. */
+          skip_urb_notify = 1U;
+        }
+        else
+        {
+          hhcd->hc[ch_num & 0xFU].urb_state = URB_NOTREADY;
+        }
+
         /* Update Channel status */
         hhcd->hc[ch_num & 0xFU].state = HC_NAK;
-        hhcd->hc[ch_num & 0xFU].urb_state = URB_NOTREADY;
         hhcd->hc[ch_num & 0xFU].ErrCnt = 0U;
 
         /* Get Channel register value */
@@ -4098,7 +4123,7 @@ static void HCD_HC_OUT_IRQHandler(HCD_HandleTypeDef *hhcd, uint8_t chnum)
         /* Update channel register Value */
         HCD_SET_CHANNEL(hhcd->Instance, phy_chnum, WregCh);
 
-        if (hhcd->hc[ch_num & 0xFU].doublebuffer == 0U)
+        if ((hhcd->hc[ch_num & 0xFU].doublebuffer == 0U) && (skip_urb_notify == 0U))
         {
 #if (USE_HAL_HCD_REGISTER_CALLBACKS == 1U)
           hhcd->HC_NotifyURBChangeCallback(hhcd, (uint8_t)ch_num, hhcd->hc[ch_num & 0xFU].urb_state);
