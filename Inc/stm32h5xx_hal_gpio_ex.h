@@ -552,9 +552,11 @@ extern "C" {
 #if defined(LPTIM6)
 #define GPIO_AF14_LPTIM6       ((uint8_t)0x0E)  /* LPTIM6 Alternate Function mapping                         */
 #endif /* LPTIM6 */
-#if defined(STM32H573xx) || defined(STM32H563xx) || defined(STM32H562xx) || defined(STM32H533xx) || defined(STM32H523xx) || defined(STM32H553xx) || defined(STM32H543xx)
+#if defined(STM32H573xx) || defined(STM32H563xx) || defined(STM32H562xx) || defined(STM32H533xx) || defined(STM32H523xx) || defined(STM32H553xx) || defined(STM32H543xx) || \
+    defined(STM32H5F5xx) || defined(STM32H5F4xx) || defined(STM32H5E5xx) || defined(STM32H5E4xx)
 #define GPIO_AF14_TIM2         ((uint8_t)0x0E)  /* TIM2 Alternate Function mapping                           */
-#endif /* STM32H573xx || STM32H563xx || STM32H562xx || STM32H533xx || STM32H523xx || STM32H553xx || STM32H543xx */
+#endif /* STM32H573xx || STM32H563xx || STM32H562xx || STM32H533xx || STM32H523xx || STM32H553xx || STM32H543xx ||
+          STM32H5F5xx || STM32H5F4xx || STM32H5E5xx || STM32H5E4xx */
 #if defined(UART5)
 #define GPIO_AF14_UART5        ((uint8_t)0x0E)  /* UART5 Alternate Function mapping                          */
 #endif /* UART5 */
